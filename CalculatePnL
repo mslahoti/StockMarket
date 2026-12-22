@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Indian Stock Market P&amp;L Calculator (INR)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      background: #dbeafe;
+      color: #0f172a;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .container {
+      width: 100%;
+      max-width: 780px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    h1 { font-size: 1.4rem; font-weight: 700; color: #0f172a; }
+    .subtitle { font-size: 0.85rem; color: #475569; margin-top: 4px; }
+    .toggle {
+      display: inline-flex;
+      background: #bfdbfe;
+      border: 1px solid #93c5fd;
+      border-radius: 10px;
+      padding: 4px;
+      gap: 4px;
+    }
+    .toggle button {
+      border: none;
+      background: transparent;
+      color: #1e3a8a;
+      padding: 8px 16px;
+      border-radius: 7px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+    .toggle button.active.long { background: #10b981; color: #ffffff; }
+    .toggle button.active.short { background: #ef4444; color: #ffffff; }
+    .card {
+      background: #ffffff;
+      border: 1px solid #bfdbfe;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 12px 28px rgba(30, 58, 138, 0.12);
+    }
+    .card-header {
+      padding: 12px 20px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #1d4ed8;
+      color: #fde047;
+    }
+    .hint { font-size: 0.75rem; font-weight: 400; color: rgba(255, 255, 255, 0.9); }
+    .grid-5 {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      padding: 20px;
+    }
+    @media (max-width: 680px) {
+      .grid-5 { grid-template-columns: 1fr 1fr; }
+    }
+    .field label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #475569;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .prefix, .suffix {
+      position: absolute;
+      font-size: 0.85rem;
+      color: #64748b;
+      pointer-events: none;
+    }
+    .prefix { left: 10px; }
+    .suffix { right: 10px; }
+    input {
+      width: 100%;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px;
+      color: #0f172a;
+      font-size: 0.95rem;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+    input.has-prefix { padding-left: 24px; }
+    input.has-suffix { padding-right: 26px; }
+    input:focus { border-color: #2563eb; background: #ffffff; }
+    input.profit { color: #059669; border-color: rgba(5, 150, 105, 0.45); background: #ecfdf5; }
+    input.loss { color: #dc2626; border-color: rgba(220, 38, 38, 0.45); background: #fef2f2; }
+    .meta-bar {
+      background: #eff6ff;
+      border-top: 1px solid #dbeafe;
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      font-size: 0.8rem;
+      color: #475569;
+    }
+    .meta-bar span strong { color: #0f172a; }
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+    }
+    .btn {
+      padding: 9px 16px;
+      background: #1e40af;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn:hover { background: #1d4ed8; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>Indian Stock Market P&amp;L Calculator</h1>
+        <p class="subtitle">Dynamic INR (₹) calculator — edit any field to solve automatically.</p>
+      </div>
+      <div class="toggle">
+        <button id="btnLong" class="active long" type="button">Buy / Long</button>
+        <button id="btnShort" type="button">Sell / Short</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span>Trade P&amp;L Calculator</span>
+        <span class="hint">Edit Entry, Exit, Units — or PnL / PnL% directly</span>
+      </div>
+      <div class="grid-5">
+        <div class="field">
+          <label for="entry">ENTRY</label>
+          <div class="input-wrap">
+            <span class="prefix">₹</span>
+            <input id="entry" class="has-prefix" type="number" step="any" value="2150" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="exit">EXIT</label>
+          <div class="input-wrap">
+            <span class="prefix">₹</span>
+            <input id="exit" class="has-prefix" type="number" step="any" value="262" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="units">UNITS</label>
+          <div class="input-wrap">
+            <input id="units" type="number" step="any" value="25" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="pnl">PNL</label>
+          <div class="input-wrap">
+            <span class="prefix">₹</span>
+            <input id="pnl" class="has-prefix" type="number" step="any" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="pnlPct">PNL%</label>
+          <div class="input-wrap">
+            <input id="pnlPct" class="has-suffix" type="number" step="any" />
+            <span class="suffix">%</span>
+          </div>
+        </div>
+      </div>
+      <div class="meta-bar">
+        <span>Capital Required: <strong id="metaCapital">₹0.00</strong></span>
+        <span>Exit Value: <strong id="metaExitValue">₹0.00</strong></span>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button id="resetBtn" class="btn" type="button">Reset to Screenshot Defaults</button>
+    </div>
+  </div>
+
+  <script>
+    let side = "long";
+    const btnLong = document.getElementById("btnLong");
+    const btnShort = document.getElementById("btnShort");
+
+    const entryEl = document.getElementById("entry");
+    const exitEl = document.getElementById("exit");
+    const unitsEl = document.getElementById("units");
+    const pnlEl = document.getElementById("pnl");
+    const pnlPctEl = document.getElementById("pnlPct");
+    const metaCapital = document.getElementById("metaCapital");
+    const metaExitValue = document.getElementById("metaExitValue");
+
+    const formatINR = (num) =>
+      new Intl.NumberFormat("en-IN", {
+        style: "currency",
+        currency: "INR",
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }).format(num);
+
+    function applyColor(el, value) {
+      el.classList.remove("profit", "loss");
+      if (value > 0) el.classList.add("profit");
+      else if (value < 0) el.classList.add("loss");
+    }
+
+    function calcFromPrices() {
+      const entry = parseFloat(entryEl.value) || 0;
+      const exit = parseFloat(exitEl.value) || 0;
+      const units = parseFloat(unitsEl.value) || 0;
+
+      const capital = entry * units;
+      const exitVal = exit * units;
+      const pnl = side === "long" ? (exit - entry) * units : (entry - exit) * units;
+      const pnlPct = capital > 0 ? (pnl / capital) * 100 : 0;
+
+      pnlEl.value = pnl.toFixed(2);
+      pnlPctEl.value = pnlPct.toFixed(2);
+      applyColor(pnlEl, pnl);
+      applyColor(pnlPctEl, pnlPct);
+
+      metaCapital.textContent = formatINR(capital);
+      metaExitValue.textContent = formatINR(exitVal);
+    }
+
+    function calcFromPnl() {
+      const entry = parseFloat(entryEl.value) || 0;
+      const units = parseFloat(unitsEl.value) || 0;
+      const pnl = parseFloat(pnlEl.value) || 0;
+      const capital = entry * units;
+
+      const exit = units > 0
+        ? (side === "long" ? entry + (pnl / units) : entry - (pnl / units))
+        : 0;
+      const pnlPct = capital > 0 ? (pnl / capital) * 100 : 0;
+
+      exitEl.value = exit.toFixed(2);
+      pnlPctEl.value = pnlPct.toFixed(2);
+      applyColor(pnlEl, pnl);
+      applyColor(pnlPctEl, pnlPct);
+
+      metaCapital.textContent = formatINR(capital);
+      metaExitValue.textContent = formatINR(exit * units);
+    }
+
+    function calcFromPnlPct() {
+      const entry = parseFloat(entryEl.value) || 0;
+      const units = parseFloat(unitsEl.value) || 0;
+      const pnlPct = parseFloat(pnlPctEl.value) || 0;
+      const capital = entry * units;
+
+      const pnl = capital * (pnlPct / 100);
+      const exit = units > 0
+        ? (side === "long" ? entry + (pnl / units) : entry - (pnl / units))
+        : 0;
+
+      pnlEl.value = pnl.toFixed(2);
+      exitEl.value = exit.toFixed(2);
+      applyColor(pnlEl, pnl);
+      applyColor(pnlPctEl, pnlPct);
+
+      metaCapital.textContent = formatINR(capital);
+      metaExitValue.textContent = formatINR(exit * units);
+    }
+
+    function setSide(newSide) {
+      side = newSide;
+      if (side === "long") {
+        btnLong.classList.add("active", "long");
+        btnShort.classList.remove("active", "short");
+      } else {
+        btnShort.classList.add("active", "short");
+        btnLong.classList.remove("active", "long");
+      }
+      calcFromPrices();
+    }
+
+    btnLong.addEventListener("click", () => setSide("long"));
+    btnShort.addEventListener("click", () => setSide("short"));
+
+    [entryEl, exitEl, unitsEl].forEach((el) => el.addEventListener("input", calcFromPrices));
+    pnlEl.addEventListener("input", calcFromPnl);
+    pnlPctEl.addEventListener("input", calcFromPnlPct);
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      entryEl.value = 2150;
+      exitEl.value = 262;
+      unitsEl.value = 25;
+      setSide("long");
+    });
+
+    calcFromPrices();
+  </script>
+</body>
+</html>
