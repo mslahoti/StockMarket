@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cumulative Profit Target Calculator</title>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-green: #16a34a;
+            --dark-green: #15803d;
+            --light-green: #dcfce7;
+            --bg-color: #f0fdf4;
+            --text-main: #1f2937;
+            --text-muted: #4b5563;
+            --white: #ffffff;
+            --border-color: #bbf7d0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: var(--dark-green);
+        }
+
+        .header i {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .widget-container {
+            background-color: var(--white);
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(22, 163, 74, 0.15);
+            width: 100%;
+            max-width: 1000px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .top-section {
+            display: flex;
+            flex-wrap: wrap;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .input-pane {
+            flex: 1;
+            min-width: 300px;
+            padding: 30px;
+            background-color: var(--white);
+        }
+
+        .words-pane {
+            flex: 1;
+            min-width: 300px;
+            padding: 30px;
+            background-color: var(--light-green);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--dark-green);
+        }
+
+        .input-with-icon {
+            position: relative;
+        }
+
+        .input-with-icon i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--primary-green);
+        }
+
+        input[type="number"], select {
+            width: 100%;
+            padding: 12px 12px 12px 35px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        input[type="number"]:focus, select:focus {
+            border-color: var(--primary-green);
+        }
+
+        button {
+            width: 100%;
+            background-color: var(--primary-green);
+            color: var(--white);
+            border: none;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background-color: var(--dark-green);
+        }
+
+        /* Right Pane Styles */
+        .summary-card {
+            background: var(--white);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border-left: 4px solid var(--primary-green);
+        }
+
+        .summary-title {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        .summary-amount {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--dark-green);
+            margin: 5px 0;
+        }
+
+        .summary-words {
+            font-size: 0.9rem;
+            color: var(--text-main);
+            font-style: italic;
+        }
+
+        /* Table Styles */
+        .table-container {
+            padding: 30px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: right;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background-color: var(--light-green);
+            color: var(--dark-green);
+            font-weight: 600;
+            text-align: right;
+        }
+
+        th:first-child, td:first-child {
+            text-align: center;
+        }
+
+        tr:hover {
+            background-color: #f8fafc;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-muted);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <i class="fa-solid fa-money-bill-trend-up"></i>
+        <h1>Target Profit Calculator</h1>
+        <p>Plan your compounding trades</p>
+    </div>
+
+    <div class="widget-container">
+        <!-- Top Section: Inputs & Summary -->
+        <div class="top-section">
+            
+            <!-- Left Pane: Inputs -->
+            <div class="input-pane">
+                <div class="form-group">
+                    <label for="investment">Initial Investment Amount</label>
+                    <div class="input-with-icon">
+                        <i class="fa-solid fa-indian-rupee-sign"></i>
+                        <input type="number" id="investment" placeholder="e.g., 100000" min="0" step="any">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="profit-percent">Target Profit (%) per period</label>
+                    <div class="input-with-icon">
+                        <i class="fa-solid fa-percent"></i>
+                        <input type="number" id="profit-percent" placeholder="e.g., 5" min="0" step="any">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="frequency">Frequency</label>
+                    <div class="input-with-icon">
+                        <i class="fa-regular fa-calendar-days"></i>
+                        <select id="frequency">
+                            <option value="weekly">Weekly (52 Weeks)</option>
+                            <option value="monthly">Monthly (12 Months)</option>
+                            <option value="yearly">Yearly (10 Years Default)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button onclick="calculateProfit()">
+                    <i class="fa-solid fa-calculator"></i> Calculate Target
+                </button>
+            </div>
+
+            <!-- Right Pane: Words Output -->
+            <div class="words-pane">
+                <div class="summary-card">
+                    <div class="summary-title">Invested Amount</div>
+                    <div class="summary-amount" id="display-invested">₹ 0</div>
+                    <div class="summary-words" id="words-invested">Zero Rupees Only</div>
+                </div>
+
+                <div class="summary-card">
+                    <div class="summary-title">Cumulative Target Profit</div>
+                    <div class="summary-amount" id="display-profit">₹ 0</div>
+                    <div class="summary-words" id="words-profit">Zero Rupees Only</div>
+                </div>
+
+                <div class="summary-card" style="border-left-color: #047857; background: #d1fae5;">
+                    <div class="summary-title">Final Corpus</div>
+                    <div class="summary-amount" id="display-total" style="color: #064e3b;">₹ 0</div>
+                    <div class="summary-words" id="words-total">Zero Rupees Only</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Section: Results Table -->
+        <div class="table-container">
+            <table id="results-table">
+                <thead>
+                    <tr>
+                        <th>Period</th>
+                        <th>Opening Balance</th>
+                        <th>Profit Earned</th>
+                        <th>Closing Balance</th>
+                    </tr>
+                </thead>
+                <tbody id="table-body">
+                    <tr>
+                        <td colspan="4">
+                            <div class="empty-state">
+                                <i class="fa-solid fa-chart-line" style="font-size: 2rem; color: #cbd5e1; margin-bottom: 10px;"></i>
+                                <br>Enter your investment details above to generate the breakdown.
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // Convert numbers to Indian format strings (Crores, Lakhs)
+        function convertNumberToWordsIndian(num) {
+            num = Math.round(num); // Rounding to avoid decimal complexity in words
+            if (num === 0) return "Zero Rupees Only";
+            
+            let words = [];
+            let cro = Math.floor(num / 10000000);
+            num -= cro * 10000000;
+            let lak = Math.floor(num / 100000);
+            num -= lak * 100000;
+            let tho = Math.floor(num / 1000);
+            num -= tho * 1000;
+            let hun = Math.floor(num / 100);
+            num -= hun * 100;
+
+            function getWordsBelowHundred(n) {
+                const ones = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'];
+                const tens = ['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+                if (n === 0) return '';
+                if (n < 20) return ones[n];
+                return tens[Math.floor(n / 10)] + (n % 10 !== 0 ? ' ' + ones[n % 10] : '');
+            }
+
+            if (cro > 0) words.push(getWordsBelowHundred(cro) + " Crore");
+            if (lak > 0) words.push(getWordsBelowHundred(lak) + " Lakh");
+            if (tho > 0) words.push(getWordsBelowHundred(tho) + " Thousand");
+            if (hun > 0) words.push(getWordsBelowHundred(hun) + " Hundred");
+            if (num > 0) words.push(getWordsBelowHundred(num));
+
+            return words.join(" ") + " Rupees Only";
+        }
+
+        // Format number to standard Indian Rupee format (e.g., 1,00,000.00)
+        function formatIndianCurrency(amount) {
+            return new Intl.NumberFormat('en-IN', {
+                style: 'currency',
+                currency: 'INR',
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(amount);
+        }
+
+        function calculateProfit() {
+            const investmentStr = document.getElementById('investment').value;
+            const percentStr = document.getElementById('profit-percent').value;
+            const frequency = document.getElementById('frequency').value;
+
+            if (!investmentStr || !percentStr) {
+                alert("Please enter both Investment Amount and Target Profit %.");
+                return;
+            }
+
+            const investment = parseFloat(investmentStr);
+            const percent = parseFloat(percentStr);
+            
+            // Determine number of periods based on selection
+            let periods = 0;
+            let periodLabel = "";
+            if (frequency === 'weekly') {
+                periods = 52;
+                periodLabel = "Week";
+            } else if (frequency === 'monthly') {
+                periods = 12;
+                periodLabel = "Month";
+            } else {
+                periods = 10; // Defaulting yearly to 10 years for viewability
+                periodLabel = "Year";
+            }
+
+            let currentBalance = investment;
+            let totalProfit = 0;
+            const tbody = document.getElementById('table-body');
+            tbody.innerHTML = ""; // Clear existing table
+
+            // Generate compounding table
+            for (let i = 1; i <= periods; i++) {
+                const profitForPeriod = currentBalance * (percent / 100);
+                const openingBalance = currentBalance;
+                currentBalance += profitForPeriod;
+                totalProfit += profitForPeriod;
+
+                // Create table row
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${periodLabel} ${i}</td>
+                    <td>${formatIndianCurrency(openingBalance)}</td>
+                    <td style="color: #16a34a; font-weight: 500;">+ ${formatIndianCurrency(profitForPeriod)}</td>
+                    <td style="font-weight: 600;">${formatIndianCurrency(currentBalance)}</td>
+                `;
+                tbody.appendChild(tr);
+            }
+
+            // Update Right Pane (Numbers and Words)
+            document.getElementById('display-invested').innerText = formatIndianCurrency(investment);
+            document.getElementById('words-invested').innerText = convertNumberToWordsIndian(investment);
+
+            document.getElementById('display-profit').innerText = formatIndianCurrency(totalProfit);
+            document.getElementById('words-profit').innerText = convertNumberToWordsIndian(totalProfit);
+
+            document.getElementById('display-total').innerText = formatIndianCurrency(currentBalance);
+            document.getElementById('words-total').innerText = convertNumberToWordsIndian(currentBalance);
+        }
+    </script>
+</body>
+</html>
