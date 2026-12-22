@@ -1,331 +1,278 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Indian Stock Market P&amp;L Calculator (INR)</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body {
-      background: #dbeafe;
-      color: #0f172a;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-    }
-    .container {
-      width: 100%;
-      max-width: 780px;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-    .header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    h1 { font-size: 1.4rem; font-weight: 700; color: #0f172a; }
-    .subtitle { font-size: 0.85rem; color: #475569; margin-top: 4px; }
-    .toggle {
-      display: inline-flex;
-      background: #bfdbfe;
-      border: 1px solid #93c5fd;
-      border-radius: 10px;
-      padding: 4px;
-      gap: 4px;
-    }
-    .toggle button {
-      border: none;
-      background: transparent;
-      color: #1e3a8a;
-      padding: 8px 16px;
-      border-radius: 7px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.2s ease;
-    }
-    .toggle button.active.long { background: #10b981; color: #ffffff; }
-    .toggle button.active.short { background: #ef4444; color: #ffffff; }
-    .card {
-      background: #ffffff;
-      border: 1px solid #bfdbfe;
-      border-radius: 14px;
-      overflow: hidden;
-      box-shadow: 0 12px 28px rgba(30, 58, 138, 0.12);
-    }
-    .card-header {
-      padding: 12px 20px;
-      font-size: 0.9rem;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #1d4ed8;
-      color: #fde047;
-    }
-    .hint { font-size: 0.75rem; font-weight: 400; color: rgba(255, 255, 255, 0.9); }
-    .grid-5 {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 12px;
-      padding: 20px;
-    }
-    @media (max-width: 680px) {
-      .grid-5 { grid-template-columns: 1fr 1fr; }
-    }
-    .field label {
-      display: block;
-      font-size: 0.75rem;
-      font-weight: 600;
-      color: #475569;
-      margin-bottom: 6px;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-    }
-    .input-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-    .prefix, .suffix {
-      position: absolute;
-      font-size: 0.85rem;
-      color: #64748b;
-      pointer-events: none;
-    }
-    .prefix { left: 10px; }
-    .suffix { right: 10px; }
-    input {
-      width: 100%;
-      background: #f8fafc;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      padding: 10px;
-      color: #0f172a;
-      font-size: 0.95rem;
-      font-weight: 600;
-      outline: none;
-      transition: border-color 0.2s, background-color 0.2s;
-    }
-    input.has-prefix { padding-left: 24px; }
-    input.has-suffix { padding-right: 26px; }
-    input:focus { border-color: #2563eb; background: #ffffff; }
-    input.profit { color: #059669; border-color: rgba(5, 150, 105, 0.45); background: #ecfdf5; }
-    input.loss { color: #dc2626; border-color: rgba(220, 38, 38, 0.45); background: #fef2f2; }
-    .meta-bar {
-      background: #eff6ff;
-      border-top: 1px solid #dbeafe;
-      padding: 10px 20px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 20px;
-      font-size: 0.8rem;
-      color: #475569;
-    }
-    .meta-bar span strong { color: #0f172a; }
-    .actions {
-      display: flex;
-      justify-content: flex-end;
-    }
-    .btn {
-      padding: 9px 16px;
-      background: #1e40af;
-      color: #ffffff;
-      border: none;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.2s;
-    }
-    .btn:hover { background: #1d4ed8; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Indian Stock Market P&amp;L Calculator</title>
+<style>
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: #dbeafe;
+    color: #0f172a;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 32px 16px;
+    box-sizing: border-box;
+  }
+  .wrap { width: 100%; max-width: 800px; }
+  header {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    gap: 16px; flex-wrap: wrap; margin-bottom: 20px;
+  }
+  h1 { font-size: 24px; margin: 0 0 6px; }
+  .sub { margin: 0; color: #475569; font-size: 14px; }
+
+  .toggle {
+    display: flex; background: #bfdbfe; border-radius: 12px; padding: 4px; gap: 4px;
+  }
+  .toggle button {
+    border: 0; background: transparent; padding: 10px 16px; border-radius: 9px;
+    font-weight: 600; color: #1e3a8a; cursor: pointer; font-size: 14px;
+  }
+  .toggle #buy.on { background: #10b981; color: #fff; }
+  .toggle #sell.on { background: #ef4444; color: #fff; }
+
+  .card {
+    background: #fff; border-radius: 14px; overflow: hidden;
+    box-shadow: 0 6px 20px rgba(30, 58, 138, 0.12);
+  }
+  .card-head {
+    background: #1d4ed8; color: #fff; display: flex; justify-content: space-between;
+    gap: 12px; padding: 14px 18px; font-size: 14px; flex-wrap: wrap;
+  }
+  .card-head strong { color: #fde047; }
+
+  .grid {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; padding: 18px;
+  }
+  @media (max-width: 720px) { .grid { grid-template-columns: 1fr 1fr; } }
+
+  .lbl {
+    display: flex; align-items: center; gap: 6px; font-size: 12px;
+    letter-spacing: 0.04em; color: #475569; text-transform: uppercase; margin-bottom: 6px;
+  }
+  .tag {
+    display: none; font-style: normal; font-size: 10px; background: #dbeafe;
+    color: #1d4ed8; padding: 1px 6px; border-radius: 6px; text-transform: lowercase;
+  }
+  .field.calc .tag { display: inline; }
+
+  .inp {
+    display: flex; align-items: center; border: 1px solid #cbd5e1; border-radius: 10px;
+    background: #f8fafc; padding: 0 12px; height: 44px; box-sizing: border-box;
+  }
+  .inp:focus-within { border-color: #1d4ed8; box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.15); }
+  .inp input {
+    border: 0; outline: 0; background: transparent; width: 100%; min-width: 0;
+    font-size: 16px; color: inherit;
+  }
+  .pre { color: #64748b; margin-right: 6px; }
+  .suf { color: #64748b; margin-left: 6px; }
+
+  .field.calc .inp { background: #eef2ff; border-style: dashed; }
+  .field.neg .inp { background: #fef2f2; border-color: #fca5a5; }
+  .field.neg input { color: #dc2626; }
+  .field.pos input { color: #059669; }
+
+  .foot {
+    display: flex; gap: 24px; flex-wrap: wrap; padding: 12px 18px;
+    background: #eff6ff; border-top: 1px solid #e2e8f0; font-size: 14px; color: #334155;
+  }
+  .status { min-height: 20px; font-size: 13px; margin: 14px 2px 0; color: #475569; }
+  .status.ok { color: #059669; }
+  .status.warn { color: #b45309; }
+
+  .actions { display: flex; justify-content: flex-end; margin-top: 14px; }
+  #reset {
+    background: #1e40af; color: #fff; border: 0; border-radius: 10px;
+    padding: 12px 18px; font-weight: 600; cursor: pointer; font-size: 14px;
+  }
+  #reset:hover { background: #1e3a8a; }
+</style>
 </head>
 <body>
-  <div class="container">
-    <div class="header">
-      <div>
-        <h1>Indian Stock Market P&amp;L Calculator</h1>
-        <p class="subtitle">Dynamic INR (₹) calculator — edit any field to solve automatically.</p>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Indian Stock Market P&amp;L Calculator</h1>
+      <p class="sub">Dynamic INR (₹) calculator. Enter any 3 values and the rest are calculated.</p>
+    </div>
+    <div class="toggle" role="group" aria-label="Trade direction">
+      <button id="buy" class="on">Buy / Long</button>
+      <button id="sell">Sell / Short</button>
+    </div>
+  </header>
+
+  <section class="card">
+    <div class="card-head">
+      <strong>Trade P&amp;L Calculator</strong>
+      <span>Enter Entry, Exit, Units, PnL or PnL%. The oldest input is replaced if you enter a fourth.</span>
+    </div>
+
+    <div class="grid">
+      <div class="field" data-f="entry">
+        <div class="lbl">Entry <em class="tag">auto</em></div>
+        <div class="inp"><span class="pre">₹</span><input id="entry" type="number" step="any" inputmode="decimal"></div>
       </div>
-      <div class="toggle">
-        <button id="btnLong" class="active long" type="button">Buy / Long</button>
-        <button id="btnShort" type="button">Sell / Short</button>
+      <div class="field" data-f="exit">
+        <div class="lbl">Exit <em class="tag">auto</em></div>
+        <div class="inp"><span class="pre">₹</span><input id="exit" type="number" step="any" inputmode="decimal"></div>
+      </div>
+      <div class="field" data-f="units">
+        <div class="lbl">Units <em class="tag">auto</em></div>
+        <div class="inp"><input id="units" type="number" step="any" inputmode="decimal"></div>
+      </div>
+      <div class="field" data-f="pnl">
+        <div class="lbl">PnL <em class="tag">auto</em></div>
+        <div class="inp"><span class="pre">₹</span><input id="pnl" type="number" step="any" inputmode="decimal"></div>
+      </div>
+      <div class="field" data-f="pct">
+        <div class="lbl">PnL % <em class="tag">auto</em></div>
+        <div class="inp"><input id="pct" type="number" step="any" inputmode="decimal"><span class="suf">%</span></div>
       </div>
     </div>
 
-    <div class="card">
-      <div class="card-header">
-        <span>Trade P&amp;L Calculator</span>
-        <span class="hint">Edit Entry, Exit, Units — or PnL / PnL% directly</span>
-      </div>
-      <div class="grid-5">
-        <div class="field">
-          <label for="entry">ENTRY</label>
-          <div class="input-wrap">
-            <span class="prefix">₹</span>
-            <input id="entry" class="has-prefix" type="number" step="any" value="0" />
-          </div>
-        </div>
-        <div class="field">
-          <label for="exit">EXIT</label>
-          <div class="input-wrap">
-            <span class="prefix">₹</span>
-            <input id="exit" class="has-prefix" type="number" step="any" value="0" />
-          </div>
-        </div>
-        <div class="field">
-          <label for="units">Units/LotSize</label>
-          <div class="input-wrap">
-            <input id="units" type="number" step="any" value="0" />
-          </div>
-        </div>
-        <div class="field">
-          <label for="pnl">PNL</label>
-          <div class="input-wrap">
-            <span class="prefix">₹</span>
-            <input id="pnl" class="has-prefix" type="number" step="any" />
-          </div>
-        </div>
-        <div class="field">
-          <label for="pnlPct">PNL%</label>
-          <div class="input-wrap">
-            <input id="pnlPct" class="has-suffix" type="number" step="any" />
-            <span class="suffix">%</span>
-          </div>
-        </div>
-      </div>
-      <div class="meta-bar">
-        <span>Capital Required: <strong id="metaCapital">₹0.00</strong></span>
-        <span>Exit Value: <strong id="metaExitValue">₹0.00</strong></span>
-      </div>
+    <div class="foot">
+      <span>Capital Required: <b id="cap">—</b></span>
+      <span>Exit Value: <b id="exitVal">—</b></span>
     </div>
+  </section>
 
-    <div class="actions">
-      <button id="resetBtn" class="btn" type="button">Reset to Screenshot Defaults</button>
-    </div>
+  <div class="status" id="status"></div>
+
+  <div class="actions">
+    <button id="reset">Reset to Defaults</button>
   </div>
+</div>
 
-  <script>
-    let side = "long";
-    const btnLong = document.getElementById("btnLong");
-    const btnShort = document.getElementById("btnShort");
+<script>
+  const FIELDS = ['entry', 'exit', 'units', 'pnl', 'pct'];
+  const MAX_INPUTS = 3;
+  const DP = { entry: 2, exit: 2, pnl: 2, pct: 2, units: 4 };
+  const $ = id => document.getElementById(id);
+  const els = Object.fromEntries(FIELDS.map(f => [f, $(f)]));
 
-    const entryEl = document.getElementById("entry");
-    const exitEl = document.getElementById("exit");
-    const unitsEl = document.getElementById("units");
-    const pnlEl = document.getElementById("pnl");
-    const pnlPctEl = document.getElementById("pnlPct");
-    const metaCapital = document.getElementById("metaCapital");
-    const metaExitValue = document.getElementById("metaExitValue");
+  let side = 1;        // +1 = Buy / Long, -1 = Sell / Short
+  let userOrder = [];  // fields the user typed in, oldest first (max 3)
 
-    const formatINR = (num) =>
-      new Intl.NumberFormat("en-IN", {
-        style: "currency",
-        currency: "INR",
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-      }).format(num);
+  const has = (...v) => v.every(x => x !== null && Number.isFinite(x));
+  const setIf = (s, k, v) => {
+    if (s[k] === null && Number.isFinite(v)) { s[k] = v; return true; }
+    return false;
+  };
 
-    function applyColor(el, value) {
-      el.classList.remove("profit", "loss");
-      if (value > 0) el.classList.add("profit");
-      else if (value < 0) el.classList.add("loss");
+  // Formulas:
+  //   PnL     = d * (Exit - Entry) * Units
+  //   PnL %   = PnL / (Entry * Units) * 100
+  //   d = +1 for Buy/Long, -1 for Sell/Short
+  function solve(known) {
+    const d = side;
+    const s = { ...known };
+    const rules = [
+      () => has(s.entry, s.exit, s.units) && setIf(s, 'pnl', d * (s.exit - s.entry) * s.units),
+      () => has(s.entry, s.units, s.pnl) && s.units !== 0 && setIf(s, 'exit', s.entry + s.pnl / (d * s.units)),
+      () => has(s.entry, s.exit, s.pnl) && s.exit !== s.entry && setIf(s, 'units', s.pnl / (d * (s.exit - s.entry))),
+      () => has(s.exit, s.units, s.pnl) && s.units !== 0 && setIf(s, 'entry', s.exit - s.pnl / (d * s.units)),
+      () => has(s.entry, s.units, s.pnl) && s.entry * s.units !== 0 && setIf(s, 'pct', s.pnl / (s.entry * s.units) * 100),
+      () => has(s.entry, s.units, s.pct) && setIf(s, 'pnl', s.pct / 100 * s.entry * s.units),
+      () => has(s.entry, s.pnl, s.pct) && s.pct * s.entry !== 0 && setIf(s, 'units', 100 * s.pnl / (s.pct * s.entry)),
+      () => has(s.units, s.pnl, s.pct) && s.pct * s.units !== 0 && setIf(s, 'entry', 100 * s.pnl / (s.pct * s.units)),
+      () => has(s.entry, s.exit) && s.entry !== 0 && setIf(s, 'pct', 100 * d * (s.exit - s.entry) / s.entry),
+      () => has(s.exit, s.pct) && s.pct + 100 * d !== 0 && setIf(s, 'entry', 100 * d * s.exit / (s.pct + 100 * d)),
+    ];
+    for (let i = 0; i < 10; i++) {
+      let changed = false;
+      for (const rule of rules) if (rule()) changed = true;
+      if (!changed) break;
     }
+    return s;
+  }
 
-    function calcFromPrices() {
-      const entry = parseFloat(entryEl.value) || 0;
-      const exit = parseFloat(exitEl.value) || 0;
-      const units = parseFloat(unitsEl.value) || 0;
+  function parseVal(f) {
+    const t = els[f].value.trim();
+    if (t === '') return null;
+    const n = Number(t);
+    return Number.isFinite(n) ? n : null;
+  }
 
-      const capital = entry * units;
-      const exitVal = exit * units;
-      const pnl = side === "long" ? (exit - entry) * units : (entry - exit) * units;
-      const pnlPct = capital > 0 ? (pnl / capital) * 100 : 0;
+  function readInputs() {
+    const k = {};
+    FIELDS.forEach(f => k[f] = null);
+    userOrder.forEach(f => k[f] = parseVal(f));
+    return k;
+  }
 
-      pnlEl.value = pnl.toFixed(2);
-      pnlPctEl.value = pnlPct.toFixed(2);
-      applyColor(pnlEl, pnl);
-      applyColor(pnlPctEl, pnlPct);
+  const fmt = (f, x) => String(Number(x.toFixed(DP[f])));
+  const inr = n => '₹' + n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-      metaCapital.textContent = formatINR(capital);
-      metaExitValue.textContent = formatINR(exitVal);
-    }
+  function render() {
+    const res = solve(readInputs());
 
-    function calcFromPnl() {
-      const entry = parseFloat(entryEl.value) || 0;
-      const units = parseFloat(unitsEl.value) || 0;
-      const pnl = parseFloat(pnlEl.value) || 0;
-      const capital = entry * units;
-
-      const exit = units > 0
-        ? (side === "long" ? entry + (pnl / units) : entry - (pnl / units))
-        : 0;
-      const pnlPct = capital > 0 ? (pnl / capital) * 100 : 0;
-
-      exitEl.value = exit.toFixed(2);
-      pnlPctEl.value = pnlPct.toFixed(2);
-      applyColor(pnlEl, pnl);
-      applyColor(pnlPctEl, pnlPct);
-
-      metaCapital.textContent = formatINR(capital);
-      metaExitValue.textContent = formatINR(exit * units);
-    }
-
-    function calcFromPnlPct() {
-      const entry = parseFloat(entryEl.value) || 0;
-      const units = parseFloat(unitsEl.value) || 0;
-      const pnlPct = parseFloat(pnlPctEl.value) || 0;
-      const capital = entry * units;
-
-      const pnl = capital * (pnlPct / 100);
-      const exit = units > 0
-        ? (side === "long" ? entry + (pnl / units) : entry - (pnl / units))
-        : 0;
-
-      pnlEl.value = pnl.toFixed(2);
-      exitEl.value = exit.toFixed(2);
-      applyColor(pnlEl, pnl);
-      applyColor(pnlPctEl, pnlPct);
-
-      metaCapital.textContent = formatINR(capital);
-      metaExitValue.textContent = formatINR(exit * units);
-    }
-
-    function setSide(newSide) {
-      side = newSide;
-      if (side === "long") {
-        btnLong.classList.add("active", "long");
-        btnShort.classList.remove("active", "short");
-      } else {
-        btnShort.classList.add("active", "short");
-        btnLong.classList.remove("active", "long");
+    FIELDS.forEach(f => {
+      const wrap = document.querySelector(`[data-f="${f}"]`);
+      const isUser = userOrder.includes(f);
+      wrap.classList.toggle('calc', !isUser && res[f] !== null);
+      // Don't overwrite a field the user is typing in (e.g. a lone "-").
+      if (!isUser && document.activeElement !== els[f]) {
+        els[f].value = res[f] === null ? '' : fmt(f, res[f]);
       }
-      calcFromPrices();
-    }
-
-    btnLong.addEventListener("click", () => setSide("long"));
-    btnShort.addEventListener("click", () => setSide("short"));
-
-    [entryEl, exitEl, unitsEl].forEach((el) => el.addEventListener("input", calcFromPrices));
-    pnlEl.addEventListener("input", calcFromPnl);
-    pnlPctEl.addEventListener("input", calcFromPnlPct);
-
-    document.getElementById("resetBtn").addEventListener("click", () => {
-      entryEl.value = 2150;
-      exitEl.value = 262;
-      unitsEl.value = 25;
-      setSide("long");
     });
 
-    calcFromPrices();
-  </script>
+    // Colour PnL and PnL% by sign
+    ['pnl', 'pct'].forEach(f => {
+      const wrap = document.querySelector(`[data-f="${f}"]`);
+      wrap.classList.toggle('neg', res[f] !== null && res[f] < 0);
+      wrap.classList.toggle('pos', res[f] !== null && res[f] > 0);
+    });
+
+    $('cap').textContent = has(res.entry, res.units) ? inr(res.entry * res.units) : '—';
+    $('exitVal').textContent = has(res.exit, res.units) ? inr(res.exit * res.units) : '—';
+
+    const missing = FIELDS.filter(f => res[f] === null).length;
+    const status = $('status');
+    if (missing === 0) {
+      status.textContent = 'All values calculated.';
+      status.className = 'status ok';
+    } else if (userOrder.length < MAX_INPUTS) {
+      const more = MAX_INPUTS - userOrder.length;
+      status.textContent = `Enter ${more} more value${more > 1 ? 's' : ''} to calculate the rest.`;
+      status.className = 'status';
+    } else {
+      status.textContent = "These three values can't determine the rest. Change one of them (for example, Units or PnL).";
+      status.className = 'status warn';
+    }
+  }
+
+  FIELDS.forEach(f => {
+    els[f].addEventListener('input', () => {
+      userOrder = userOrder.filter(x => x !== f);
+      if (parseVal(f) !== null) {
+        userOrder.push(f);
+        if (userOrder.length > MAX_INPUTS) userOrder.shift();
+      }
+      render();
+    });
+    els[f].addEventListener('blur', render);
+  });
+
+  function setSide(d) {
+    side = d;
+    $('buy').classList.toggle('on', d === 1);
+    $('sell').classList.toggle('on', d === -1);
+    render();
+  }
+  $('buy').addEventListener('click', () => setSide(1));
+  $('sell').addEventListener('click', () => setSide(-1));
+
+  $('reset').addEventListener('click', () => {
+    userOrder = [];
+    FIELDS.forEach(f => els[f].value = '');
+    setSide(1);
+  });
+
+  render();
+</script>
 </body>
 </html>
