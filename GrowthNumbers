@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cumulative Profit Calculator</title>
+    <style>
+        :root {
+            --primary-green: #2e7d32;
+            --light-green: #e8f5e9;
+            --accent-green: #4caf50;
+            --text-dark: #1b5e20;
+            --bg-color: #f1f8e9;
+            --border-radius: 12px;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background-image: radial-gradient(var(--light-green) 2px, transparent 2px);
+            background-size: 30px 30px;
+        }
+
+        .widget-container {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: 0 10px 30px rgba(46, 125, 50, 0.15);
+            display: flex;
+            flex-direction: row;
+            max-width: 900px;
+            width: 100%;
+            overflow: hidden;
+            border: 1px solid rgba(76, 175, 80, 0.2);
+        }
+
+        .input-pane {
+            flex: 1;
+            padding: 40px;
+            background: #ffffff;
+        }
+
+        .output-pane {
+            flex: 1;
+            padding: 40px;
+            background: linear-gradient(135deg, var(--primary-green), var(--accent-green));
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        h2 {
+            margin-top: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--primary-green);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 0.9em;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #c8e6c9;
+            border-radius: 8px;
+            font-size: 1em;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary-green);
+        }
+
+        .output-card {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .output-card p {
+            margin: 0 0 5px 0;
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .amount {
+            font-size: 2em;
+            font-weight: bold;
+            margin: 0 0 5px 0;
+        }
+
+        .words {
+            font-size: 0.85em;
+            font-style: italic;
+            opacity: 0.8;
+            line-height: 1.4;
+        }
+
+        .icon {
+            font-size: 1.5em;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .widget-container {
+                flex-direction: column;
+                margin: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="widget-container">
+    <!-- Left Pane: Inputs -->
+    <div class="input-pane">
+        <h2><span class="icon">📈</span> Growth Calculator</h2>
+        
+        <div class="form-group">
+            <label for="investment">Initial Investment (₹)</label>
+            <input type="number" id="investment" placeholder="e.g. 100000" min="0">
+        </div>
+
+        <div class="form-group">
+            <label for="timeframe">Timeframe</label>
+            <select id="timeframe">
+                <option value="weekly">Weekly</option>
+                <option value="monthly" selected>Monthly</option>
+                <option value="yearly">Yearly</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="duration">Duration (<span id="duration-label">Months</span>)</label>
+            <select id="duration">
+                <!-- Populated by JS -->
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="profitRate">Target Profit per Period (%)</label>
+            <input type="number" id="profitRate" placeholder="e.g. 5" min="0" step="0.1">
+        </div>
+    </div>
+
+    <!-- Right Pane: Outputs -->
+    <div class="output-pane">
+        <div class="output-card">
+            <p>Invested Amount</p>
+            <div class="amount" id="display-invested">₹0</div>
+            <div class="words" id="words-invested">Zero Rupees Only</div>
+        </div>
+
+        <div class="output-card">
+            <p>Cumulative Profit</p>
+            <div class="amount" id="display-profit">₹0</div>
+            <div class="words" id="words-profit">Zero Rupees Only</div>
+        </div>
+
+        <div class="output-card" style="background: rgba(255,255,255,0.2); border-color: rgba(255,255,255,0.4);">
+            <p>Total Target Value</p>
+            <div class="amount" id="display-total">₹0</div>
+            <div class="words" id="words-total">Zero Rupees Only</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const timeframeSelect = document.getElementById('timeframe');
+    const durationSelect = document.getElementById('duration');
+    const durationLabel = document.getElementById('duration-label');
+    const investmentInput = document.getElementById('investment');
+    const profitRateInput = document.getElementById('profitRate');
+
+    // Indian Number format (1,00,000)
+    const formatINR = new Intl.NumberFormat('en-IN', {
+        style: 'currency',
+        currency: 'INR',
+        maximumFractionDigits: 0
+    });
+
+    // Function to convert numbers to Indian words (Lakhs, Crores)
+    function numberToWords(num) {
+        if (num === 0) return 'Zero Rupees Only';
+        if (num < 0) return 'Negative amount';
+        
+        const a = ['', 'One ', 'Two ', 'Three ', 'Four ', 'Five ', 'Six ', 'Seven ', 'Eight ', 'Nine ', 'Ten ', 'Eleven ', 'Twelve ', 'Thirteen ', 'Fourteen ', 'Fifteen ', 'Sixteen ', 'Seventeen ', 'Eighteen ', 'Nineteen '];
+        const b = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+        
+        const n = ('000000000' + Math.floor(num)).substr(-9).match(/^(\d{2})(\d{2})(\d{2})(\d{1})(\d{2})$/);
+        if (!n) return '';
+        
+        let str = '';
+        str += (n[1] != 0) ? (a[Number(n[1])] || b[n[1][0]] + ' ' + a[n[1][1]]) + 'Crore ' : '';
+        str += (n[2] != 0) ? (a[Number(n[2])] || b[n[2][0]] + ' ' + a[n[2][1]]) + 'Lakh ' : '';
+        str += (n[3] != 0) ? (a[Number(n[3])] || b[n[3][0]] + ' ' + a[n[3][1]]) + 'Thousand ' : '';
+        str += (n[4] != 0) ? (a[Number(n[4])] || b[n[4][0]] + ' ' + a[n[4][1]]) + 'Hundred ' : '';
+        str += (n[5] != 0) ? ((str != '') ? 'and ' : '') + (a[Number(n[5])] || b[n[5][0]] + ' ' + a[n[5][1]]) : '';
+        
+        return str.trim() + ' Rupees Only';
+    }
+
+    // Populate duration dropdown based on timeframe
+    function updateDurationOptions() {
+        const timeframe = timeframeSelect.value;
+        let maxLimit = 10; // Default for yearly
+        
+        if (timeframe === 'weekly') {
+            maxLimit = 52;
+            durationLabel.innerText = 'Weeks';
+        } else if (timeframe === 'monthly') {
+            maxLimit = 12;
+            durationLabel.innerText = 'Months';
+        } else {
+            maxLimit = 30; // Max 30 years
+            durationLabel.innerText = 'Years';
+        }
+
+        // Save current selection to restore if within bounds
+        const currentVal = durationSelect.value;
+        
+        durationSelect.innerHTML = '';
+        for (let i = 1; i <= maxLimit; i++) {
+            const option = document.createElement('option');
+            option.value = i;
+            option.text = i;
+            durationSelect.appendChild(option);
+        }
+
+        if (currentVal && currentVal <= maxLimit) {
+            durationSelect.value = currentVal;
+        }
+        
+        calculate();
+    }
+
+    // Main calculation function (Compound Interest)
+    function calculate() {
+        const principal = parseFloat(investmentInput.value) || 0;
+        const rate = parseFloat(profitRateInput.value) || 0;
+        const time = parseInt(durationSelect.value) || 0;
+
+        // Formula: A = P(1 + r/100)^t
+        const totalAmount = principal * Math.pow((1 + rate / 100), time);
+        const totalProfit = totalAmount - principal;
+
+        // Update UI Text
+        document.getElementById('display-invested').innerText = formatINR.format(principal);
+        document.getElementById('words-invested').innerText = numberToWords(principal);
+
+        document.getElementById('display-profit').innerText = formatINR.format(totalProfit);
+        document.getElementById('words-profit').innerText = numberToWords(totalProfit);
+
+        document.getElementById('display-total').innerText = formatINR.format(totalAmount);
+        document.getElementById('words-total').innerText = numberToWords(totalAmount);
+    }
+
+    // Event Listeners
+    timeframeSelect.addEventListener('change', updateDurationOptions);
+    durationSelect.addEventListener('change', calculate);
+    investmentInput.addEventListener('input', calculate);
+    profitRateInput.addEventListener('input', calculate);
+
+    // Initialize
+    updateDurationOptions();
+</script>
+
+</body>
+</html>
